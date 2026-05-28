@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Система поездок</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-950 text-white">
+
+<div class="max-w-4xl mx-auto p-4">
+
+    <h1 class="text-2xl font-bold mb-4">🚗 Поездки</h1>
+
+    <button onclick="loadData()"
+        class="bg-sky-500 px-4 py-2 rounded-xl mb-4">
+        Обновить
+    </button>
+
+    <div id="app" class="space-y-4"></div>
+
+</div>
+
+<script>
+
+// 🔥 ТВОЙ API
+const API_URL = "https://script.google.com/macros/s/AKfycbxlA0wXyRJ7wHaNOLH2nYur2IiPDZvn-4gIXuGLED7CIJ3qdyJ7uXWENKswIPYnALzV/exec";
+
+async function loadData() {
+    try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        render(data);
+    } catch (e) {
+        document.getElementById("app").innerHTML =
+            `<div class="text-red-400">Ошибка загрузки данных</div>`;
+    }
+}
+
+function render(data) {
+    const app = document.getElementById("app");
+    app.innerHTML = "";
+
+    if (!data || !data.length) {
+        app.innerHTML = `<div class="text-slate-400">Нет данных</div>`;
+        return;
+    }
+
+    const grouped = {};
+
+    // группировка по водителю
+    data.forEach(item => {
+
+        const driver = item.driver || "—";
+        const key = `👨‍✈️ ${driver}`;
+
+        if (!grouped[key]) {
+            grouped[key] = {
+                phone: item.phone || "",
+                place: item.place || "",
+                people: []
+            };
+        }
+
+        if (item.person) {
+            grouped[key].people.push(item.person);
+        }
+    });
+
+    // вывод
+    Object.entries(grouped).forEach(([key, value]) => {
+
+        const card = document.createElement("div");
+        card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg";
+
+        card.innerHTML = `
+            <div class="text-sky-400 font-bold text-lg">
+                ${key}
+            </div>
+
+            <div class="text-sm text-slate-300 mt-2 space-y-1">
+
+                <div>
+                    📞 
+                    <a href="tel:${value.phone}"
+                       class="text-green-400 underline">
+                        ${value.phone || "—"}
+                    </a>
+                </div>
+
+                <div>
+                    📍 ${value.place || "—"}
+                </div>
+
+            </div>
+
+            <div class="flex flex-wrap gap-2 mt-4">
+                ${value.people.map(p => `
+                    <span class="bg-slate-800 px-3 py-1 rounded-xl text-sm">
+                        ${p}
+                    </span>
+                `).join("")}
+            </div>
+        `;
+
+        app.appendChild(card);
+    });
+}
+
+// авто-загрузка
+loadData();
+
+</script>
+
+</body>
+</html>
